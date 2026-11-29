@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Actions are pinned to commit SHAs, not tags: tags can be moved to other code
+# (that's exactly what happened to most trivy-action tags in March 2026).
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[dev]" pip-audit
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Tests
+        run: pytest -v
+      - name: Audit dependencies
+        run: pip-audit --skip-editable
+      - name: Smoke test the CLI
+        run: |
+          securedata --version
+          securedata caesar break "Wkh hqhpb nqrzv wkh vbvwhp" --top 1
+          securedata crack 5f4dcc3b5aa765d61d8327deb882cf99

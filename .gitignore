@@ -1,0 +1,17 @@
+# local data written by the app when run from the repo
+.securedata/
+keys/
+*.pem
+Authentification.txt
+
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.idea/
+.vscode/
